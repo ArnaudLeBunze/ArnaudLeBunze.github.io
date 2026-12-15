@@ -1,53 +1,79 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { RouterLink } from 'vue-router'
 
-const players = ref<{ name: string; territory: number; color: string }[]>([
-  { name: 'name', territory: 14, color: 'black' },
-  { name: 'blue', territory: 14, color: 'blue' },
-  { name: 'name', territory: 14, color: 'red' },
-  { name: 'name', territory: 14, color: 'green' },
-  { name: 'name', territory: 14, color: 'yellow' },
-])
+const players = ref<any[]>([])
+const show = ref<boolean>(false)
 
-const plus = (index: number) => {
-  if (players.value.length < 0) {
-    return
-  }
-  if (players.value[index] != undefined) {
-    players.value[index].territory++
+// { name: 'name', territory: 14, color: 'black' },
+// { name: 'blue', territory: 14, color: 'blue' },
+// { name: 'name', territory: 14, color: 'red' },
+// { name: 'name', territory: 14, color: 'green' },
+// { name: 'name', territory: 14, color: 'orange' },
+
+const plus = (player: undefined | {name: string, territory: number, color: 'black' | 'blue' | 'red' | 'green' | 'orange' }) => {
+  if (player != undefined) {
+    player.territory++
   }
 }
-const minus = (index: number) => {
-  if (players.value.length < 0) {
-    return
-  }
-  if (players.value[index] != undefined) {
-    players.value[index].territory--
+const minus = (player: undefined | {name: string, territory: number, color: 'black' | 'blue' | 'red' | 'green' | 'orange' }) => {
+  if (player != undefined && player.territory > 0) {
+    player.territory--
   }
 }
-const addPlayer = (name: string, color: string) => {
+const addAPlayer = (name: string = 'new player', color: string = 'black') => {
   players.value.push({ name: name, territory: 0, color: color })
+  show.value = true
 }
 </script>
 
 <template>
   <div class="main flex flex-col gap-8 justify-center items-center">
-    <div class="flex gap-4 justify-center items-center">
+    <RouterLink to="/" class="back uppercase">< Home</RouterLink>
+    <div class="h-[82svh] flex gap-4 justify-center items-center">
       <div
         v-if="players.length > 0"
         v-for="(player, index) in players"
-        class="player"
+        class="player text-6xl"
         :class="`${player.color}`"
       >
-        <button class="button rotate-180" @click="plus(index)">v</button>
-        <h1>{{ player.territory }}</h1>
-        <p>{{ Math.floor(player.territory / 3) }}</p>
-        <button class="button" @click="minus(index)">v</button>
+        <div class="flex flex-col justify-center items-center gap-1">
+          <input class="input w-[90%] h-12 text-4xl" type="text" :id="`${index}-name-input`" :value="player.name" @input="e => player.name = e.target?.value">
+          <select class="input w-[88%] h-12 text-3xl" name="color" :id="`${index}-color-select`" :value="player.color" @change="e => player.color = e.target?.value">
+            <option value="black">black</option>
+            <option value="blue">blue</option>
+            <option value="red">red</option>
+            <option value="green">green</option>
+            <option value="orange">orange</option>
+          </select>
+        </div>
+        <div class="flex flex-col justify-center items-center gap-16">
+          <div class="flex">
+            <button class="button text-4xl" @click="minus(player)">
+              <font-awesome-icon icon="fa-solid fa-minus" />
+            </button>
+            <div class="flex flex-col h-16">
+              <font-awesome-icon icon="fa-solid fa-pentagon" class="iconBackground move-icon-up" />
+              <p class="relative-t-minus-24 flex justify-center items-center text-center">{{ player.territory }}</p>
+            </div>
+            <button class="button text-4xl" @click="plus(player)">
+              <font-awesome-icon icon="fa-solid fa-plus" />
+            </button>
+          </div>
+          <div class="flex flex-col">
+            <font-awesome-icon icon="fa-solid fa-person-military-rifle" class="iconBackground" />
+            <p class="relative-t-minus-15 flex justify-center items-center text-center">{{ Math.max(3, Math.floor(player.territory / 3)) }}</p>
+          </div>
+        </div>
       </div>
-    </div>
-    <div class="flex gap-8">
-      <button class="btn">Add a player</button>
-      <button class="btn">Remove a player</button>
+      <div v-if="players.length < 5"
+        class="player special text-zinc-300 text-6xl"
+        @click="addAPlayer()"
+      >
+        <button>
+          <font-awesome-icon icon="fa-solid fa-plus" />
+        </button>
+      </div>
     </div>
   </div>
 </template>
@@ -59,6 +85,12 @@ body {
   padding: 0;
 }
 
+.back {
+  position: absolute;
+  top: calc(var(--spacing) * 4);
+  left: calc(var(--spacing) * 4);
+}
+
 .player {
   height: 80svh;
   width: 16rem;
@@ -66,49 +98,96 @@ body {
   display: flex;
   flex-direction: column;
   gap: 2rem;
-  justify-content: center;
+  justify-content: space-around;
   align-items: center;
-  font-size: 4rem;
+  background-color: var(--color-zinc-900);
+}
+
+.special:hover {
+  background-color: var(--color-zinc-800);
+  cursor: pointer;
 }
 
 .blue {
-  background-color: #383acf;
+  color: color-mix(in srgb, var(--color-blue-500) 100%, #fff 5%);
 }
 .green {
-  background-color: #3acf38;
+  color: color-mix(in srgb, var(--color-green-500) 100%, #fff 5%);
 }
 .red {
-  background-color: #cf383a;
+  color: color-mix(in srgb, var(--color-red-500) 100%, #fff 5%);
 }
 .black {
-  background-color: #282828;
+  color: color-mix(in srgb, var(--color-zinc-950) 100%, #fff 0%);
 }
-.yellow {
-  background-color: #cfcf11;
+.orange {
+  color: color-mix(in srgb, var(--color-orange-500) 100%, #fff 5%);
+}
+
+.input {
+  text-align: center;
+  background-color: var(--color-zinc-800);
+  border-radius: var(--radius-xl);
+}
+
+.input:hover {
+  background-color: var(--color-zinc-700);
 }
 
 .button {
-  background-color: rgba(0, 0, 0, 0.2);
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-  width: 6rem;
   aspect-ratio: 1/1;
-  border-radius: 2rem;
+  border-radius: calc(infinity * 1px);
 }
+
 .button:hover {
-  background-color: rgba(0, 0, 0, 0.5);
+  background-color: color-mix(in srgb, var(--color-zinc-900) 100%, #ffffff 2%);
   cursor: pointer;
 }
 
 .btn {
-  padding: 2rem;
-  background-color: rgba(255, 255, 255, 0.2);
+  padding: calc(var(--spacing) * 4);
+  color: var(--color-zinc-300);
+  background-color: var(--color-zinc-800);
   width: fit-content;
-  border-radius: 1rem;
+  border-radius: var(--radius-xl);
 }
+
+.btn:disabled {
+  color: var(--color-zinc-800);
+  background-color: var(--color-zinc-900);
+}
+
+.btn:disabled:hover {
+  color: var(--color-zinc-800);
+  background-color: var(--color-zinc-900);
+  cursor: not-allowed;
+}
+
 .btn:hover {
-  background-color: rgba(0, 0, 0, 0.5);
+  background-color: var(--color-zinc-700);
   cursor: pointer;
+}
+
+.iconBackground {
+  width: fit-content;
+  border-radius: var(--radius-xl);
+  color: var(--color-zinc-800);
+  font-size: var(--text-8xl);
+  line-height: var(--text-8xl--line-height);
+}
+
+.move-icon-up {
+  position: relative;
+  top: calc(var(--spacing) * -5);
+}
+
+.relative-t-minus-24 {
+  position: relative;
+  top: calc(var(--spacing) * -24);
+}
+
+.relative-t-minus-15 {
+  position: relative;
+  top: calc(var(--spacing) * -15);
 }
 </style>
